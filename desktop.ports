@@ -13,6 +13,7 @@ BSDCFG_SHARE="/usr/share/bsdconfig"
 
 : "${BSDDIALOG_YES=0}"
 
+CHROOT_SBIN="$BSDINSTALL_CHROOT/usr/local/sbin"
 pkg_install () {
 	exec 5>&1
 	pkgerr=$(chroot "$BSDINSTALL_CHROOT" pkg install $* 2>&1 1>&5)
@@ -50,25 +51,25 @@ ASSUME_ALWAYS_YES=yes pkg update
 
 pkg_install bsdinstall-desktop bsdinstall-gpu bsdinstall-dm bsdinstall-de
 
-bsdinstall-desktop-checks || exit 1
+$CHROOT_SBIN/bsdinstall-desktop-checks || exit 1
 
 #### SECTION 2: GPU ####
 exec 5>&1
-gpu=$(bsdinstall-gpu 2>&1 1>&5)
+gpu=$($CHROOT_SBIN/bsdinstall-gpu 2>&1 1>&5)
 retval=$?
 exec 5>&-
 [ $retval -ne 0 ] && exit 1
 
 #### SECTION 3: Display Manager ####
 exec 5>&1
-dm=$(bsdinstall-dm 2>&1 1>&5)
+dm=$($CHROOT_SBIN/bsdinstall-dm 2>&1 1>&5)
 retval=$?
 exec 5>&-
 [ $retval -ne 0 ] && exit 1
 
 #### SECTION 4: Users ####
 exec 5>&1
-BSDINSTALL_USERS=$(bsdinstall-desktop-users 2>&1 1>&5)
+BSDINSTALL_USERS=$($CHROOT_SBIN/bsdinstall-desktop-users 2>&1 1>&5)
 retval=$?
 exec 5>&-
 [ $retval -ne 0 ] && exit 1
@@ -76,7 +77,7 @@ exec 5>&-
 export BSDINSTALL_USERS
 
 #### SECTION 5: Installation and configuration ####
-pkg_install $gpu xorg $(bsdinstall-de) $dm bsdinstall-desktop-audio
+pkg_install $gpu xorg $($CHROOT_SBIN/bsdinstall-de) $dm bsdinstall-desktop-audio
 # Remove tools
 chroot "$BSDINSTALL_CHROOT" pkg delete -g bsdinstall-*
 
