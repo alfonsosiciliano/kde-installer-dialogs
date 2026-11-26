@@ -34,7 +34,7 @@ again later." \
 bsddialog --backtitle "$OSNAME Installer" --title Desktop --text-escape \
     --yesno "$OSNAME provides a variety of graphical environments that can be
 easily installed through ports and packages. Refer to the $OSNAME Handbook
-available at \Zuhttps://docs.freebsd.org\Zn.\n\nWould you like to install the
+available at \Zuhttps://docs.freebsd.org\ZU.\n\nWould you like to install the
 GPU drivers, Xorg, KDE Plasma, and a display manager now, and have them start
 automatically at the next system reboot?\n\nPlease note this is an experimental
 feature." \
