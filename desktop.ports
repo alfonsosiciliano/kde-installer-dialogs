@@ -83,15 +83,8 @@ chroot "$BSDINSTALL_CHROOT" pkg delete -g bsdinstall-*
 #### SECTION 6: Success Message ####
 users=$(echo "$BSDINSTALL_USERS" | sed 's/ /, /g')
 
-finalmsg="Desktop installation completed.\n\n
-A display manager will start automatically and allow login at the next startup.
-The enabled users with configured settings are: \Zb$users\ZB."
-
-if [ "$(sysctl -n kern.vm_guest)" = vbox ]; then
-	finalmsg="$finalmsg\n\n\
-\ZbTIP\ZB. VirtualBox setting: select VBoxSVGA as graphics controller, and
-disable 3D acceleration."
-fi
-
 bsddialog --backtitle "$OSNAME Installer" --title Desktop --text-escape \
-    --msgbox "$finalmsg" 0 0
+    --msgbox "Desktop installation completed.\n\n
+A display manager will start automatically and allow login at the next startup.
+The enabled users with configured settings are: \Zb$users\ZB." \
+    0 0
