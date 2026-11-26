@@ -14,10 +14,10 @@ BSDCFG_SHARE="/usr/share/bsdconfig"
 : "${BSDDIALOG_YES=0}"
 
 CHROOT_SBIN="$BSDINSTALL_CHROOT/usr/local/sbin"
+
 pkg_install () {
 	exec 5>&1
 	pkgerr=$(chroot "$BSDINSTALL_CHROOT" pkg install $* 2>&1 1>&5)
-	# XXX pkgerr=$(pkg install $* 2>&1 1>&5)
 	retval=$?
 	exec 5>&-
 	if [ $retval -ne 0 ]; then
@@ -43,10 +43,6 @@ feature." \
 
 # bsdinstall/scripts/firmware to know more about pkg(8) and resolv.conf(5)
 cp -f $BSDINSTALL_TMPETC/resolv.conf "$BSDINSTALL_CHROOT/etc/"
-ASSUME_ALWAYS_YES=yes pkg update
-
-# XXX testing ISO
-cp /var/cache/pkg/*.pkg "$BSDINSTALL_CHROOT/var/cache/pkg"
 ASSUME_ALWAYS_YES=yes pkg update
 
 pkg_install bsdinstall-desktop bsdinstall-gpu bsdinstall-dm bsdinstall-de
