@@ -49,30 +49,30 @@ feature." \
 [ $? -eq $BSDDIALOG_YES ] || exit 1
 
 # bsdinstall/scripts/firmware to know more about pkg(8) and resolv.conf(5)
-cp -f $BSDINSTALL_TMPETC/resolv.conf "$BSDINSTALL_CHROOT/etc/"
+cp -f "$BSDINSTALL_TMPETC/resolv.conf" "$BSDINSTALL_CHROOT/etc/"
 pkg_install bsdinstall-desktop bsdinstall-gpu bsdinstall-dm bsdinstall-de
 
-$CHROOT_SBIN/bsdinstall-desktop-checks || exit 1
+"$CHROOT_SBIN/bsdinstall-desktop-checks" || exit 1
 
 #### SECTION 2: GPU ####
-ask gpu $CHROOT_SBIN/bsdinstall-gpu
+ask gpu "$CHROOT_SBIN/bsdinstall-gpu"
 
 #### SECTION 3: Display Manager ####
-ask dm $CHROOT_SBIN/bsdinstall-dm
+ask dm "$CHROOT_SBIN/bsdinstall-dm"
 
 #### SECTION 4: Users ####
-ask BSDINSTALL_USERS $CHROOT_SBIN/bsdinstall-desktop-users
+ask BSDINSTALL_USERS "$CHROOT_SBIN/bsdinstall-desktop-users"
 export BSDINSTALL_USERS
 
 #### SECTION 5: Installation and configuration ####
-de=$($CHROOT_SBIN/bsdinstall-de 2>&1)
+de=$("$CHROOT_SBIN/bsdinstall-de" 2>&1)
 
 pkg_install $gpu xorg $de $dm bsdinstall-desktop-audio
 # Remove configuration tools
-chroot "$BSDINSTALL_CHROOT" pkg delete -y -g bsdinstall-*
+chroot "$BSDINSTALL_CHROOT" pkg delete -y -g "bsdinstall-*"
 
-mv ${BSDINSTALL_CHROOT}/tmp/rc.conf.* $BSDINSTALL_TMPETC
-mv ${BSDINSTALL_CHROOT}/tmp/loader.conf.* $BSDINSTALL_TMPBOOT
+mv "$BSDINSTALL_CHROOT"/tmp/rc.conf.* "$BSDINSTALL_TMPETC"
+mv "$BSDINSTALL_CHROOT"/tmp/loader.conf.* "$BSDINSTALL_TMPBOOT"
 
 #### SECTION 6: Success Message ####
 users=$(echo "$BSDINSTALL_USERS" | sed 's/ /, /g')
