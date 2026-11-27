@@ -15,6 +15,13 @@ BSDCFG_SHARE="/usr/share/bsdconfig"
 
 CHROOT_SBIN="$BSDINSTALL_CHROOT/usr/local/sbin"
 
+ask() {
+	exec 5>&1
+	out=$(shift; "$@" 2>&1 1>&5) || exit 1
+	exec 5>&-
+	eval "$1=\$out"
+}
+
 pkg_install () {
 	exec 5>&1
 	pkgerr=$(chroot "$BSDINSTALL_CHROOT" pkg install -y $* 2>&1 1>&5)
@@ -43,40 +50,22 @@ feature." \
 
 # bsdinstall/scripts/firmware to know more about pkg(8) and resolv.conf(5)
 cp -f $BSDINSTALL_TMPETC/resolv.conf "$BSDINSTALL_CHROOT/etc/"
-
 pkg_install bsdinstall-desktop bsdinstall-gpu bsdinstall-dm bsdinstall-de
 
 $CHROOT_SBIN/bsdinstall-desktop-checks || exit 1
 
 #### SECTION 2: GPU ####
-exec 5>&1
-gpu=$($CHROOT_SBIN/bsdinstall-gpu 2>&1 1>&5)
-retval=$?
-exec 5>&-
-[ $retval -ne 0 ] && exit 1
+ask gpu $CHROOT_SBIN/bsdinstall-gpu
 
 #### SECTION 3: Display Manager ####
-exec 5>&1
-dm=$($CHROOT_SBIN/bsdinstall-dm 2>&1 1>&5)
-retval=$?
-exec 5>&-
-[ $retval -ne 0 ] && exit 1
+ask dm $CHROOT_SBIN/bsdinstall-dm
 
 #### SECTION 4: Users ####
-exec 5>&1
-BSDINSTALL_USERS=$($CHROOT_SBIN/bsdinstall-desktop-users 2>&1 1>&5)
-retval=$?
-exec 5>&-
-[ $retval -ne 0 ] && exit 1
-
+ask BSDINSTALL_USERS $CHROOT_SBIN/bsdinstall-desktop-users
 export BSDINSTALL_USERS
 
 #### SECTION 5: Installation and configuration ####
-exec 5>&1
-de=$($CHROOT_SBIN/bsdinstall-de 2>&1 1>&5)
-retval=$?
-exec 5>&-
-[ $retval -ne 0 ] && exit 1
+de=$($CHROOT_SBIN/bsdinstall-de 2>&1)
 
 pkg_install $gpu xorg $de $dm bsdinstall-desktop-audio
 # Remove configuration tools
