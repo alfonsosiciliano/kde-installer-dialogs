@@ -147,22 +147,22 @@ gpuconfig=""
 optimus=
 case "$gpu" in
 	DRM)
-		toinstall="drm-kmod mesa-gallium-va libva-utils libva-intel-media-driver"
+		toinstall="drm-kmod mesa-dri libva-utils libva-intel-media-driver"
 		gpuconfig="sysrc -f $BSDINSTALL_TMPETC/rc.conf.desktop kld_list+=\"i915kms amdgpu radeonkms\""
 		;;
 	Optimus)
 		optimus=1
 		;&
 	Intel)
-		toinstall="drm-kmod mesa-gallium-va libva-utils libva-intel-media-driver"
+		toinstall="drm-kmod mesa-dri libva-utils libva-intel-media-driver"
 		gpuconfig="sysrc -f $BSDINSTALL_TMPETC/rc.conf.desktop kld_list+=\"i915kms\""
 		;;
 	AMD)
-		toinstall="drm-kmod mesa-gallium-va libva-utils"
+		toinstall="drm-kmod mesa-dri libva-utils"
 		gpuconfig="sysrc -f $BSDINSTALL_TMPETC/rc.conf.desktop kld_list+=\"amdgpu\""
 		;;
 	Radeon)
-		toinstall="drm-kmod mesa-gallium-va libva-utils"
+		toinstall="drm-kmod mesa-dri libva-utils"
 		gpuconfig="sysrc -f $BSDINSTALL_TMPETC/rc.conf.desktop kld_list+=\"radeonkms\""
 		;;
 	VirtualBox)
