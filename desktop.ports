@@ -7,7 +7,6 @@
 # This software was developed by Alfonso Sabato Siciliano
 # <asiciliano@FreeBSD.org> under sponsorship from the FreeBSD Foundation.
 
-# Include only for $OSNAME
 BSDCFG_SHARE="/usr/share/bsdconfig"
 . $BSDCFG_SHARE/common.subr || exit 1
 
@@ -37,7 +36,6 @@ again later." \
 	fi
 }
 
-#### SECTION 1: Yes-No question, install tools, and checks ####
 bsddialog --backtitle "$OSNAME Installer" --title Desktop --text-escape \
     --yesno "$OSNAME provides a variety of graphical environments that can be
 easily installed through ports and packages. Refer to the $OSNAME Handbook
@@ -52,19 +50,20 @@ feature." \
 cp -f "$BSDINSTALL_TMPETC/resolv.conf" "$BSDINSTALL_CHROOT/etc/"
 pkg_install bsdinstall-desktop bsdinstall-gpu bsdinstall-dm bsdinstall-de
 
+# Check desktop installation prerequisites
 "$CHROOT_SBIN/bsdinstall-desktop-checks" || exit 1
 
-#### SECTION 2: GPU ####
+# Select GPU
 ask gpu "$CHROOT_SBIN/bsdinstall-gpu"
 
-#### SECTION 3: Display Manager ####
+# Select display manager
 ask dm "$CHROOT_SBIN/bsdinstall-dm"
 
-#### SECTION 4: Users ####
+# Select users to enable
 ask BSDINSTALL_USERS "$CHROOT_SBIN/bsdinstall-desktop-users"
 export BSDINSTALL_USERS
 
-#### SECTION 5: Installation and configuration ####
+# Installation and configuration using flavors and pkg-lua-script(5)
 de=$("$CHROOT_SBIN/bsdinstall-de" 2>&1)
 
 pkg_install $gpu xorg $de $dm bsdinstall-desktop-audio
@@ -73,7 +72,7 @@ chroot "$BSDINSTALL_CHROOT" pkg delete -y -g "bsdinstall-*"
 mv "$BSDINSTALL_CHROOT"/tmp/rc.conf.* "$BSDINSTALL_TMPETC"
 mv "$BSDINSTALL_CHROOT"/tmp/loader.conf.* "$BSDINSTALL_TMPBOOT"
 
-#### SECTION 6: Success Message ####
+# Success Message
 users=$(echo "$BSDINSTALL_USERS" | sed 's/ /, /g')
 
 bsddialog --backtitle "$OSNAME Installer" --title Desktop --text-escape \
